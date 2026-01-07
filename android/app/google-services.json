@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "98594687676",
+    "project_id": "twigle",
+    "storage_bucket": "twigle.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:98594687676:android:d5b167b0e6d2c665239eb9",
+        "android_client_info": {
+          "package_name": "com.example.date"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDrw5HICqJd88aZAB_1it8BJihBzj7-5vc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
