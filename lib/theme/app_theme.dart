@@ -3,12 +3,20 @@ import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
   // Color Palette
-  static const Color backgroundColor = Color(0xFFFFF7FD);
-  static const Color primaryAccent = Color(0xFFC51F5D);
+  static const Color backgroundColor = Color(0xFFFFF8E1); // Cream background
+  static const Color primaryAccent = Color(0xFFE86A3C); // Coral primary buttons
   static const Color footerBackground = Color(0xFF552B5B);
-  static const Color primaryText = Color(0xFF252131);
+  static const Color primaryText = Color(0xFF2E2E2E); // Dark text
+  static const Color sunnyYellow = Color(0xFFFFDE59); // Sunny yellow highlights
   static const Color inputBorder = Color(0xFFE0E0E0); // Light grey for borders
   static const Color inputBackground = Colors.white;
+
+  // Compatibility Aliases (to prevent invalidation of existing code)
+  static const Color primary = primaryAccent;
+  static const Color secondaryText = Color(0xFF757575); // Fallback grey
+  static const Color background = backgroundColor;
+  static const Color surface = backgroundColor;
+  static const Color buttonText = Colors.white;
 
   static ThemeData get theme {
     return ThemeData(

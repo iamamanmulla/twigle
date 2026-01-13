@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/session_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/glass_container.dart';
+import '../widgets/animated_background.dart';
 import 'video_call_screen.dart';
 import 'random_chat_dashboard.dart';
 import 'group_chats_screen.dart';
@@ -33,73 +35,119 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // If guest timer is running, we might want to show it somewhere.
-    // The previous implementation had it in the AppBar.
-    // Since we are now using a Scaffold with Body as the main switcher,
-    // we can either add an AppBar here or let each screen have its own.
-    // The requirement didn't specify an AppBar, but the timer is crucial.
-    // Let's add a conditional AppBar if it's a guest to show the timer, or overlay it.
-    // For now, I will implement the requested structure (Scaffold + BottomNav).
-    
-    // We can wrap the body in a column to show the timer banner if needed, 
-    // or just rely on the SessionProvider being handle elsewhere.
-    // Let's check session status for the timer logic.
     final session = Provider.of<SessionProvider>(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F0F2), // Light pinkish-white
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Optional: Timer Banner for Guests
-            if (session.isGuest)
-              Container(
-                width: double.infinity,
-                color: Colors.redAccent,
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Center(
-                  child: Text(
-                    'Guest Session: ${session.timerText}',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+      extendBody: true, // Allow body to extend behind the nav bar
+      body: AnimatedBackground(
+        child: SafeArea(
+          bottom: false,
+          child: Stack(
+            children: [
+              // Main Content
+              Column(
+                children: [
+                  // Optional: Guest Timer Banner (Glass Style)
+                  if (session.isGuest)
+                    Container(
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 10,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 8,
+                        horizontal: 16,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.redAccent.withValues(alpha: 0.8),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        'Guest Session: ${session.timerText}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+
+                  // Screen Content
+                  Expanded(
+                    // Add padding at bottom for floating nav
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 100),
+                      child: _widgetOptions.elementAt(_selectedIndex),
+                    ),
+                  ),
+                ],
+              ),
+
+              // Floating Bottom Navigation
+              Positioned(
+                bottom: 20,
+                left: 20,
+                right: 20,
+                child: GlassContainer(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 12,
+                    horizontal: 8,
+                  ),
+                  borderRadius: BorderRadius.circular(24),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _buildNavItem(0, Icons.videocam, 'Video'),
+                      _buildNavItem(1, Icons.chat_bubble, 'Chat'),
+                      _buildNavItem(2, Icons.group, 'Groups'),
+                      _buildNavItem(3, Icons.person, 'Profile'),
+                    ],
                   ),
                 ),
               ),
-            Expanded(
-              child: _widgetOptions.elementAt(_selectedIndex),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavItem(int index, IconData icon, String label) {
+    final isSelected = _selectedIndex == index;
+
+    return GestureDetector(
+      onTap: () => _onItemTapped(index),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: isSelected
+            ? BoxDecoration(
+                color: AppTheme.sunnyYellow.withValues(alpha: 0.25),
+                borderRadius: BorderRadius.circular(16),
+              )
+            : null,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              color: isSelected
+                  ? AppTheme.primaryAccent
+                  : AppTheme.secondaryText,
+              size: 24,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                color: isSelected
+                    ? AppTheme.primaryAccent
+                    : AppTheme.secondaryText,
+              ),
             ),
           ],
         ),
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        items: const <BottomNavigationBarItem>[
-          BottomNavigationBarItem(
-            icon: Icon(Icons.videocam_outlined),
-            activeIcon: Icon(Icons.videocam),
-            label: 'Video Call',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.chat_bubble_outline),
-            activeIcon: Icon(Icons.chat_bubble),
-            label: 'Random Chat',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.group_outlined),
-            activeIcon: Icon(Icons.group),
-            label: 'Chat Rooms',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            activeIcon: Icon(Icons.person),
-            label: 'Account',
-          ),
-        ],
-        currentIndex: _selectedIndex,
-        selectedItemColor: const Color(0xFFC2185B), // Dark reddish-pink
-        unselectedItemColor: Colors.grey,
-        type: BottomNavigationBarType.fixed,
-        onTap: _onItemTapped,
-        backgroundColor: Colors.white,
-        showUnselectedLabels: true,
       ),
     );
   }

@@ -37,6 +37,9 @@ class AuthService {
           'isPremium': false,
           'subscriptionExpiry': null,
         });
+
+        // Force Sign Out so user must log in manually
+        await _auth.signOut();
       }
       return user;
     } catch (e) {

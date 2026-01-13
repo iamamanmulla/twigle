@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/chat_service.dart';
 import '../theme/app_theme.dart';
 import '../providers/user_provider.dart';
+import '../widgets/glass_container.dart';
+import '../widgets/animated_background.dart';
 
 class ActiveChatScreen extends StatefulWidget {
   final String chatId;
@@ -11,8 +13,8 @@ class ActiveChatScreen extends StatefulWidget {
   final String? roomName;
 
   const ActiveChatScreen({
-    super.key, 
-    required this.chatId, 
+    super.key,
+    required this.chatId,
     this.isRandomChat = false,
     this.roomName,
   });
@@ -23,46 +25,26 @@ class ActiveChatScreen extends StatefulWidget {
 
 class _ActiveChatScreenState extends State<ActiveChatScreen> {
   final TextEditingController _textController = TextEditingController();
-  final ScrollController _scrollController = ScrollController();
 
   void _sendMessage() {
     if (_textController.text.trim().isEmpty) return;
-    
-    Provider.of<ChatService>(context, listen: false)
-        .sendMessage(widget.chatId, _textController.text.trim());
-        
-    _textController.clear();
-  }
 
-  void _handleLeave() async {
-    final chatService = Provider.of<ChatService>(context, listen: false);
-    
-    if (widget.isRandomChat) {
-      await chatService.endSession(widget.chatId);
-    } else {
-      await chatService.leaveRoom(widget.chatId);
-    }
-    
-    if (mounted) Navigator.pop(context);
+    Provider.of<ChatService>(
+      context,
+      listen: false,
+    ).sendMessage(widget.chatId, _textController.text.trim());
+
+    _textController.clear();
   }
 
   void _handleNext() async {
     final chatService = Provider.of<ChatService>(context, listen: false);
-    
-    // 1. End current session
     await chatService.endSession(widget.chatId);
-    
-    if (mounted) {
-      Navigator.pop(context); // Go back to dashboard
-      // 2. Automatically trigger search in dashboard 
-      // (This requires passing state back or using a provider to trigger 'auto-search')
-      // For simplicity, we just pop back. The user can click start again.
-      // To auto-start, we could pass a result `true` to Navigator.pop
-    }
+    if (mounted) Navigator.pop(context);
   }
 
   void _reportChat() {
-     showDialog(
+    showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Report'),
@@ -71,20 +53,20 @@ class _ActiveChatScreenState extends State<ActiveChatScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context), 
-            child: const Text('Cancel')
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () {
-               Provider.of<ChatService>(context, listen: false).reportEntity(
-                 reportedId: widget.chatId, 
-                 reason: 'User Report', 
-                 type: widget.isRandomChat ? 'user_session' : 'room'
-               );
-               Navigator.pop(context);
-               ScaffoldMessenger.of(context).showSnackBar(
-                 const SnackBar(content: Text('Report submitted. thank you.'))
-               );
+              Provider.of<ChatService>(context, listen: false).reportEntity(
+                reportedId: widget.chatId,
+                reason: 'User Report',
+                type: widget.isRandomChat ? 'user_session' : 'room',
+              );
+              Navigator.pop(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Report submitted.')),
+              );
             },
             child: const Text('Report', style: TextStyle(color: Colors.red)),
           ),
@@ -95,19 +77,33 @@ class _ActiveChatScreenState extends State<ActiveChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-     final userProvider = Provider.of<UserProvider>(context); 
-     final myUid = userProvider.userData?['uid'];
+    final userProvider = Provider.of<UserProvider>(context);
+    final myUid = userProvider.userData?['uid'];
 
     return Scaffold(
+      extendBodyBehindAppBar: true, // Glass AppBar needs content behind it
       appBar: AppBar(
+        flexibleSpace: GlassContainer(
+          borderRadius: BorderRadius.zero,
+          blur: 10,
+          opacity: 0.2,
+          padding: EdgeInsets.zero,
+          child: Container(),
+        ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(widget.isRandomChat ? 'Random User' : widget.roomName ?? 'Chat Room', 
-              style: const TextStyle(fontSize: 18)
+            Text(
+              widget.isRandomChat
+                  ? 'Random User'
+                  : widget.roomName ?? 'Chat Room',
+              style: const TextStyle(fontSize: 18),
             ),
-             if (widget.isRandomChat)
-              const Text('Private Session', style: TextStyle(fontSize: 12, color: Colors.white70)),
+            if (widget.isRandomChat)
+              const Text(
+                'Private Session',
+                style: TextStyle(fontSize: 12, color: AppTheme.primaryText),
+              ),
           ],
         ),
         actions: [
@@ -118,80 +114,140 @@ class _ActiveChatScreenState extends State<ActiveChatScreen> {
           if (widget.isRandomChat)
             TextButton(
               onPressed: _handleNext,
-              child: const Text('Next', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              child: const Text(
+                'Next',
+                style: TextStyle(
+                  color: AppTheme.primary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
         ],
       ),
-      body: Column(
-        children: [
-          // Messages List
-          Expanded(
-            child: StreamBuilder<QuerySnapshot>(
-              stream: Provider.of<ChatService>(context).getMessages(widget.chatId),
-              builder: (context, snapshot) {
-                if (!snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
+      body: AnimatedBackground(
+        child: Column(
+          children: [
+            const SizedBox(height: 100), // Spacing for AppBar
+            // Messages List
+            Expanded(
+              child: StreamBuilder<QuerySnapshot>(
+                stream: Provider.of<ChatService>(
+                  context,
+                ).getMessages(widget.chatId),
+                builder: (context, snapshot) {
+                  if (!snapshot.hasData) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-                final docs = snapshot.data!.docs;
-                
-                return ListView.builder(
-                  reverse: true, // Show newest at bottom (if we reverse list order)
-                  // But usually Firestore newest is at top if descending.
-                  // Let's assume standard chat UI: Newest at bottom.
-                  itemCount: docs.length,
-                  itemBuilder: (context, index) {
-                    final data = docs[index].data() as Map<String, dynamic>;
-                    final isMe = data['senderId'] == myUid;
-                    
-                    return Align(
-                      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-                      child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: isMe ? AppTheme.primaryAccent : Colors.grey[300],
-                          borderRadius: BorderRadius.circular(16).copyWith(
-                            bottomRight: isMe ? Radius.zero : null,
-                            bottomLeft: !isMe ? Radius.zero : null,
+                  final docs = snapshot.data!.docs;
+
+                  return ListView.builder(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    // Firestore usually returns newest first? If so, we need reverse if we show bottom up.
+                    // Assuming 'getMessages' orders by timestamp DESC.
+                    // If we want standard chat (bottom up), we use reverse: true.
+                    reverse: true, // Assuming DESC order
+                    itemCount: docs.length,
+                    itemBuilder: (context, index) {
+                      final data = docs[index].data() as Map<String, dynamic>;
+                      final isMe = data['senderId'] == myUid;
+
+                      return Align(
+                        alignment: isMe
+                            ? Alignment.centerRight
+                            : Alignment.centerLeft,
+                        child: GlassContainer(
+                          margin: const EdgeInsets.symmetric(vertical: 4),
+                          padding: const EdgeInsets.all(12),
+                          color: isMe
+                              ? AppTheme.primary.withValues(alpha: 0.8)
+                              : Colors.white.withValues(alpha: 0.4),
+                          // Opacity arg defaults to 0.8, but new logic uses color ?? white.withOpacity
+                          // Since I pass color, it uses color's alpha.
+                          // So, do NOT pass opacity arg (leave default 0.8 unused, as color is not null).
+                          borderRadius: BorderRadius.only(
+                            topLeft: const Radius.circular(16),
+                            topRight: const Radius.circular(16),
+                            bottomLeft: isMe
+                                ? const Radius.circular(16)
+                                : Radius.zero,
+                            bottomRight: isMe
+                                ? Radius.zero
+                                : const Radius.circular(16),
+                          ),
+                          child: Text(
+                            data['text'] ?? '',
+                            style: TextStyle(
+                              color: isMe ? Colors.white : AppTheme.primaryText,
+                            ),
                           ),
                         ),
-                        child: Text(
-                          data['text'] ?? '',
-                          style: TextStyle(color: isMe ? Colors.white : Colors.black87),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+
+            // Input Area
+            GlassContainer(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
+              ),
+              padding: const EdgeInsets.only(
+                left: 16,
+                right: 8,
+                bottom: 24,
+                top: 16,
+              ),
+              color: Colors.white.withValues(alpha: 0.3),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.5),
                         ),
                       ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-          
-          // Input Area
-          Container(
-            padding: const EdgeInsets.all(16),
-            color: Colors.white,
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _textController,
-                    decoration: const InputDecoration(
-                      hintText: 'Type a message...',
-                      border: InputBorder.none,
+                      child: TextField(
+                        controller: _textController,
+                        decoration: const InputDecoration(
+                          hintText: 'Type a message...',
+                          border: InputBorder.none,
+                          hintStyle: TextStyle(color: Colors.black54),
+                        ),
+                        onSubmitted: (_) => _sendMessage(),
+                      ),
                     ),
-                    onSubmitted: (_) => _sendMessage(),
                   ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.send, color: AppTheme.primaryAccent),
-                  onPressed: _sendMessage,
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: _sendMessage,
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: const BoxDecoration(
+                        color: AppTheme.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.send,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

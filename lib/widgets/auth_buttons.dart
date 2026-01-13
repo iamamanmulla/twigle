@@ -8,6 +8,7 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Theme already handles the styling
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(onPressed: onPressed, child: Text(text)),
@@ -27,6 +28,7 @@ class SecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Theme already handles the styling
     return SizedBox(
       width: double.infinity,
       child: OutlinedButton(onPressed: onPressed, child: Text(text)),

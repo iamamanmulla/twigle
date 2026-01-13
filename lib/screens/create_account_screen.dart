@@ -53,10 +53,10 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       );
       // Navigation handled by wrapper
       if (mounted) {
-        // Optionally pop if pushed, or just wait for wrapper replacement
-        // Since we are likely replacing or coming from Login, the Wrapper will just show Home.
-        // However, if we PUSHED here, we might want to pop until first.
-        // But main.dart wrapper handles the "Home" vs "Login" switching at the root.
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Account created! Please login.')),
+        );
+        Navigator.pop(context);
       }
     } catch (e) {
       ScaffoldMessenger.of(
@@ -171,7 +171,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                                 icon: const Icon(Icons.keyboard_arrow_down),
                                 decoration: const InputDecoration(
                                   hintText: 'Select Gender',
-                                  hintStyle: TextStyle(color: Colors.grey),
+                                  hintStyle: TextStyle(color: Colors.black54),
                                 ),
                                 items: ['Male', 'Female', 'Non-binary', 'Other']
                                     .map(
@@ -227,10 +227,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
               text: 'Already have account?',
               actionText: 'Login',
               onActionTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const LoginScreen()),
-                );
+                Navigator.pop(context);
               },
             ),
           ],

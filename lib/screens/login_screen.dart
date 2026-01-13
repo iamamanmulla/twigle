@@ -6,8 +6,6 @@ import '../widgets/auth_buttons.dart';
 import '../widgets/auth_footer.dart';
 import '../widgets/auth_input_field.dart';
 import 'create_account_screen.dart';
-import 'package:provider/provider.dart'; // Added import for Provider
-import '../services/auth_service.dart'; // Added import for AuthService
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -142,7 +140,7 @@ class _LoginScreenState extends State<LoginScreen> {
               text: 'Don’t have an account?',
               actionText: 'Sign up',
               onActionTap: () {
-                Navigator.pushReplacement(
+                Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (context) => const CreateAccountScreen(),

@@ -38,7 +38,7 @@ class AuthInputField extends StatelessWidget {
           style: const TextStyle(color: AppTheme.primaryText),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: TextStyle(color: Colors.grey[400]),
+            hintStyle: TextStyle(color: Colors.black54),
           ),
         ),
       ],

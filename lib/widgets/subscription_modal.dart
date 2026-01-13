@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
 import '../theme/app_theme.dart';
-import 'auth_buttons.dart';
 
 class SubscriptionModal extends StatefulWidget {
   const SubscriptionModal({super.key});
@@ -18,18 +17,23 @@ class _SubscriptionModalState extends State<SubscriptionModal> {
     setState(() => _isLoading = true);
     try {
       // Use the UserProvider to perform the upgrade (mock)
-      await Provider.of<UserProvider>(context, listen: false).upgradeToPremium();
+      await Provider.of<UserProvider>(
+        context,
+        listen: false,
+      ).upgradeToPremium();
       if (mounted) {
         Navigator.pop(context); // Close modal on success
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Welcome to Premium! Features unlocked.')),
+          const SnackBar(
+            content: Text('Welcome to Premium! Features unlocked.'),
+          ),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Upgrade failed: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Upgrade failed: $e')));
       }
     } finally {
       if (mounted) {
@@ -55,7 +59,11 @@ class _SubscriptionModalState extends State<SubscriptionModal> {
               color: Colors.amber[100],
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.star_rounded, size: 48, color: Colors.amber),
+            child: const Icon(
+              Icons.star_rounded,
+              size: 48,
+              color: Colors.amber,
+            ),
           ),
           const SizedBox(height: 16),
           const Text(
@@ -68,9 +76,9 @@ class _SubscriptionModalState extends State<SubscriptionModal> {
           ),
           const SizedBox(height: 12),
           const Text(
-            'Unlock the full potential of VibeConnect!',
+            'Unlock the full potential of Twigle!',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey, fontSize: 16),
+            style: TextStyle(color: Colors.black, fontSize: 16),
           ),
           const SizedBox(height: 24),
           _buildFeatureRow(Icons.meeting_room, 'Create Unlimited Chat Rooms'),
@@ -86,17 +94,26 @@ class _SubscriptionModalState extends State<SubscriptionModal> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryAccent,
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
               child: _isLoading
                   ? const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
                     )
                   : const Text(
                       'Upgrade Now - \$9.99/mo',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
                     ),
             ),
           ),
